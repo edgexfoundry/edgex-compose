@@ -48,39 +48,3 @@ services:
       SERVICE_HOST: support-notifications.edgex.ziti
       SERVICE_PORT: 80
     ports: !reset []
-  ui:
-    command:
-      - "./edgex-ui-server"
-      - "--configDir=res/docker"
-    container_name: edgex-ui-go
-    depends_on:
-      - core-keeper
-      - core-common-config-bootstrapper
-      - core-metadata
-      - security-bootstrapper
-    env_file:
-      - common-security.env
-      - common-sec-stage-gate.env
-    environment:
-      SERVICE_HOST: edgex-ui-go
-      CLIENTS_CORE_COMMAND_SECURITYOPTIONS_MODE: "zerotrust"
-      CLIENTS_CORE_COMMAND_HOST: "core-command.edgex.ziti"
-      CLIENTS_CORE_COMMAND_PORT: 80
-      CLIENTS_CORE_DATA_SECURITYOPTIONS_MODE: "zerotrust"
-      CLIENTS_CORE_DATA_HOST: "core-data.edgex.ziti"
-      CLIENTS_CORE_DATA_PORT: 80
-      CLIENTS_CORE_METADATA_SECURITYOPTIONS_MODE: "zerotrust"
-      CLIENTS_CORE_METADATA_HOST: "core-metadata.edgex.ziti"
-      CLIENTS_CORE_METADATA_PORT: 80
-      CLIENTS_RULES_ENGINE_SECURITYOPTIONS_MODE: "zerotrust"
-      CLIENTS_RULES_ENGINE_HOST: "rules-engine.edgex.ziti"
-      CLIENTS_RULES_ENGINE_PORT: 80
-      CLIENTS_SUPPORT_NOTIFICATIONS_SECURITYOPTIONS_MODE: "zerotrust"
-      CLIENTS_SUPPORT_NOTIFICATIONS_HOST: "support-notifications.edgex.ziti"
-      CLIENTS_SUPPORT_NOTIFICATIONS_PORT: 80
-      BAO_ADDR: http://edgex-secret-store:8200
-    entrypoint:
-      - /edgex-init/ready_to_run_wait_install.sh
-    volumes:
-      - edgex-init:/edgex-init
-      - /tmp/edgex/secrets/ui:/tmp/edgex/secrets/ui:ro,z

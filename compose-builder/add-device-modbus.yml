@@ -15,7 +15,7 @@
 
 services:
   device-modbus:
-    image: ${DEVICE_SVC_REPOSITORY}/device-modbus${ARCH}:${DEVICE_MODBUS_VERSION}
+    image: ${DEVICE_SVC_REPOSITORY}/device-modbus:${DEVICE_MODBUS_VERSION}
     command: "${CP_FLAGS} --registry"
     ports:
       - "127.0.0.1:59901:59901"

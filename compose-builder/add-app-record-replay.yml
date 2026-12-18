@@ -15,7 +15,7 @@
 
 services:
   app-record-replay:
-    image: ${APP_SVC_REPOSITORY}/app-record-replay${ARCH}:${APP_RECORD_REPLAY_VERSION}
+    image: ${APP_SVC_REPOSITORY}/app-record-replay:${APP_RECORD_REPLAY_VERSION}
     command: "--registry ${CP_FLAGS}"
     ports:
       - 127.0.0.1:59712:59712/tcp

@@ -22,8 +22,8 @@ usage()
   exit 1
 }
 
-# DEV and ARCH are set in environment prior to calling script
-# example: DEV=-dev ARCH=-arm64 ./upload-api-gateway-cert.sh
+# DEV is set in environment prior to calling script
+# example: DEV=-dev ./upload-api-gateway-cert.sh
 
 # versions are loaded from .env file
 . ./.env
@@ -56,7 +56,7 @@ KEY_FILE_NAME=$(basename ${KEY_INPUT_FILE})
 
 echo "Uploading API Gateway TLS certificate with certificate file: ${CERT_FILE_NAME}, key file: ${KEY_FILE_NAME}"
 docker run --rm -it --network edgex_edgex-network --entrypoint "" -v ${PWD}/${STAGING}:/${STAGING} -v edgex_nginx-tls:/etc/ssl/nginx \
-       ${CORE_EDGEX_REPOSITORY}/security-proxy-setup${ARCH}:${CORE_EDGEX_VERSION} \
+       ${CORE_EDGEX_REPOSITORY}/security-proxy-setup:${CORE_EDGEX_VERSION} \
         /edgex/secrets-config proxy tls --inCert /${STAGING}/${CERT_FILE_NAME} \
         --inKey /${STAGING}/${KEY_FILE_NAME}
 

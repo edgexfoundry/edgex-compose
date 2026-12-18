@@ -15,7 +15,7 @@
 
 services:
   device-coap:
-    image: ${DEVICE_SVC_REPOSITORY}/device-coap${ARCH}:${DEVICE_COAP_VERSION}
+    image: ${DEVICE_C_SVC_REPOSITORY}/device-coap${ARCH}:${DEVICE_COAP_VERSION}
     command: "${CP_FLAGS} --registry"
     ports:
     - "127.0.0.1:59988:59988"

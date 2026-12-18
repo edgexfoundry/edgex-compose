@@ -24,28 +24,16 @@
 #
 # From the compose-builder folder use `make build` to regenerate all standard compose files variations
 #
-# Generated with: Docker Compose version v2.38.1
+# Generated with: Docker Compose version v5.8.1
 name: edgex
 services:
   app-rules-engine:
+    restart: always
+    container_name: edgex-app-rules-engine
     command:
       - /app-service-configurable
       - --registry
       - -cp=keeper.http://edgex-core-keeper:59890
-    container_name: edgex-app-rules-engine
-    depends_on:
-      core-common-config-bootstrapper:
-        condition: service_started
-        required: true
-      core-keeper:
-        condition: service_started
-        required: true
-      core-metadata:
-        condition: service_started
-        required: true
-      security-bootstrapper:
-        condition: service_started
-        required: true
     entrypoint:
       - /edgex-init/ready_to_run_wait_install.sh
     environment:
@@ -70,11 +58,10 @@ services:
       STAGEGATE_SECRETSTORESETUP_TOKENS_READYPORT: "54322"
       STAGEGATE_WAITFOR_TIMEOUT: 60s
     hostname: edgex-app-rules-engine
-    image: nexus3.edgexfoundry.org:10004/app-service-configurable:latest
+    image: ghcr.io/edgexfoundry/app-service-configurable:latest
     networks:
       edgex-network: null
     read_only: true
-    restart: always
     security_opt:
       - no-new-privileges:true
     user: 2002:2001
@@ -83,8 +70,7 @@ services:
         source: /etc/localtime
         target: /etc/localtime
         read_only: true
-        bind:
-          create_host_path: true
+        bind: {}
       - type: volume
         source: edgex-init
         target: /edgex-init
@@ -96,13 +82,6 @@ services:
         read_only: true
         bind:
           selinux: z
-          create_host_path: true
-  core-command:
-    command:
-      - /core-command
-      - --registry
-      - -cp=keeper.http://edgex-core-keeper:59890
-    container_name: edgex-core-command
     depends_on:
       core-common-config-bootstrapper:
         condition: service_started
@@ -113,15 +92,16 @@ services:
       core-metadata:
         condition: service_started
         required: true
-      database:
-        condition: service_started
-        required: true
       security-bootstrapper:
         condition: service_started
         required: true
-      security-secretstore-setup:
-        condition: service_started
-        required: true
+  core-command:
+    restart: always
+    container_name: edgex-core-command
+    command:
+      - /core-command
+      - --registry
+      - -cp=keeper.http://edgex-core-keeper:59890
     entrypoint:
       - /edgex-init/ready_to_run_wait_install.sh
     environment:
@@ -149,11 +129,10 @@ services:
       STAGEGATE_SECRETSTORESETUP_TOKENS_READYPORT: "54322"
       STAGEGATE_WAITFOR_TIMEOUT: 60s
     hostname: edgex-core-command
-    image: nexus3.edgexfoundry.org:10004/core-command:latest
+    image: ghcr.io/edgexfoundry/core-command:latest
     networks:
       edgex-network: null
     read_only: true
-    restart: always
     security_opt:
       - no-new-privileges:true
     user: 2002:2001
@@ -162,8 +141,7 @@ services:
         source: /etc/localtime
         target: /etc/localtime
         read_only: true
-        bind:
-          create_host_path: true
+        bind: {}
       - type: volume
         source: edgex-init
         target: /edgex-init
@@ -175,16 +153,17 @@ services:
         read_only: true
         bind:
           selinux: z
-          create_host_path: true
-  core-common-config-bootstrapper:
-    command:
-      - /entrypoint.sh
-      - /core-common-config-bootstrapper
-      - --registry
-      - -cp=keeper.http://edgex-core-keeper:59890
-    container_name: edgex-core-common-config-bootstrapper
     depends_on:
+      core-common-config-bootstrapper:
+        condition: service_started
+        required: true
       core-keeper:
+        condition: service_started
+        required: true
+      core-metadata:
+        condition: service_started
+        required: true
+      database:
         condition: service_started
         required: true
       security-bootstrapper:
@@ -193,6 +172,13 @@ services:
       security-secretstore-setup:
         condition: service_started
         required: true
+  core-common-config-bootstrapper:
+    container_name: edgex-core-common-config-bootstrapper
+    command:
+      - /entrypoint.sh
+      - /core-common-config-bootstrapper
+      - --registry
+      - -cp=keeper.http://edgex-core-keeper:59890
     entrypoint:
       - /edgex-init/ready_to_run_wait_install.sh
     environment:
@@ -227,7 +213,7 @@ services:
       STAGEGATE_SECRETSTORESETUP_TOKENS_READYPORT: "54322"
       STAGEGATE_WAITFOR_TIMEOUT: 60s
     hostname: edgex-core-common-config-bootstrapper
-    image: nexus3.edgexfoundry.org:10004/core-common-config-bootstrapper:latest
+    image: ghcr.io/edgexfoundry/core-common-config-bootstrapper:latest
     networks:
       edgex-network: null
     read_only: true
@@ -239,8 +225,7 @@ services:
         source: /etc/localtime
         target: /etc/localtime
         read_only: true
-        bind:
-          create_host_path: true
+        bind: {}
       - type: volume
         source: edgex-init
         target: /edgex-init
@@ -252,21 +237,8 @@ services:
         read_only: true
         bind:
           selinux: z
-          create_host_path: true
-  core-data:
-    command:
-      - /core-data
-      - --registry
-      - -cp=keeper.http://edgex-core-keeper:59890
-    container_name: edgex-core-data
     depends_on:
-      core-common-config-bootstrapper:
-        condition: service_started
-        required: true
       core-keeper:
-        condition: service_started
-        required: true
-      database:
         condition: service_started
         required: true
       security-bootstrapper:
@@ -275,6 +247,13 @@ services:
       security-secretstore-setup:
         condition: service_started
         required: true
+  core-data:
+    restart: always
+    container_name: edgex-core-data
+    command:
+      - /core-data
+      - --registry
+      - -cp=keeper.http://edgex-core-keeper:59890
     entrypoint:
       - /edgex-init/ready_to_run_wait_install.sh
     environment:
@@ -298,11 +277,10 @@ services:
       STAGEGATE_SECRETSTORESETUP_TOKENS_READYPORT: "54322"
       STAGEGATE_WAITFOR_TIMEOUT: 60s
     hostname: edgex-core-data
-    image: nexus3.edgexfoundry.org:10004/core-data:latest
+    image: ghcr.io/edgexfoundry/core-data:latest
     networks:
       edgex-network: null
     read_only: true
-    restart: always
     security_opt:
       - no-new-privileges:true
     user: 2002:2001
@@ -311,8 +289,7 @@ services:
         source: /etc/localtime
         target: /etc/localtime
         read_only: true
-        bind:
-          create_host_path: true
+        bind: {}
       - type: volume
         source: edgex-init
         target: /edgex-init
@@ -324,12 +301,13 @@ services:
         read_only: true
         bind:
           selinux: z
-          create_host_path: true
-  core-keeper:
-    command:
-      - /core-keeper
-    container_name: edgex-core-keeper
     depends_on:
+      core-common-config-bootstrapper:
+        condition: service_started
+        required: true
+      core-keeper:
+        condition: service_started
+        required: true
       database:
         condition: service_started
         required: true
@@ -339,6 +317,11 @@ services:
       security-secretstore-setup:
         condition: service_started
         required: true
+  core-keeper:
+    restart: always
+    container_name: edgex-core-keeper
+    command:
+      - /core-keeper
     environment:
       CLIENTS_SECURITY_PROXY_AUTH_HOST: security-proxy-auth
       CLIENTS_SECURITY_SECRETSTORE_SETUP_HOST: edgex-security-secretstore-setup
@@ -367,17 +350,10 @@ services:
       STAGEGATE_SECRETSTORESETUP_TOKENS_READYPORT: "54322"
       STAGEGATE_WAITFOR_TIMEOUT: 60s
     hostname: edgex-core-keeper
-    image: nexus3.edgexfoundry.org:10004/core-keeper:latest
+    image: ghcr.io/edgexfoundry/core-keeper:latest
     networks:
       edgex-network: null
-    ports:
-      - mode: ingress
-        host_ip: 127.0.0.1
-        target: 59890
-        published: "59890"
-        protocol: tcp
     read_only: true
-    restart: always
     security_opt:
       - no-new-privileges:true
     user: 2002:2001
@@ -386,8 +362,7 @@ services:
         source: /etc/localtime
         target: /etc/localtime
         read_only: true
-        bind:
-          create_host_path: true
+        bind: {}
       - type: volume
         source: edgex-init
         target: /edgex-init
@@ -399,17 +374,7 @@ services:
         read_only: true
         bind:
           selinux: z
-          create_host_path: true
-  core-metadata:
-    command:
-      - /core-metadata
-      - --registry
-      - -cp=keeper.http://edgex-core-keeper:59890
-    container_name: edgex-core-metadata
     depends_on:
-      core-keeper:
-        condition: service_started
-        required: true
       database:
         condition: service_started
         required: true
@@ -419,6 +384,19 @@ services:
       security-secretstore-setup:
         condition: service_started
         required: true
+    ports:
+      - mode: ingress
+        host_ip: 127.0.0.1
+        target: 59890
+        published: "59890"
+        protocol: tcp
+  core-metadata:
+    restart: always
+    container_name: edgex-core-metadata
+    command:
+      - /core-metadata
+      - --registry
+      - -cp=keeper.http://edgex-core-keeper:59890
     entrypoint:
       - /edgex-init/ready_to_run_wait_install.sh
     environment:
@@ -442,11 +420,10 @@ services:
       STAGEGATE_SECRETSTORESETUP_TOKENS_READYPORT: "54322"
       STAGEGATE_WAITFOR_TIMEOUT: 60s
     hostname: edgex-core-metadata
-    image: nexus3.edgexfoundry.org:10004/core-metadata:latest
+    image: ghcr.io/edgexfoundry/core-metadata:latest
     networks:
       edgex-network: null
     read_only: true
-    restart: always
     security_opt:
       - no-new-privileges:true
     user: 2002:2001
@@ -455,8 +432,7 @@ services:
         source: /etc/localtime
         target: /etc/localtime
         read_only: true
-        bind:
-          create_host_path: true
+        bind: {}
       - type: volume
         source: edgex-init
         target: /edgex-init
@@ -468,16 +444,22 @@ services:
         read_only: true
         bind:
           selinux: z
-          create_host_path: true
-  database:
-    container_name: edgex-postgres
     depends_on:
+      core-keeper:
+        condition: service_started
+        required: true
+      database:
+        condition: service_started
+        required: true
       security-bootstrapper:
         condition: service_started
         required: true
       security-secretstore-setup:
         condition: service_started
         required: true
+  database:
+    restart: always
+    container_name: edgex-postgres
     entrypoint:
       - /edgex-init/postgres_wait_install.sh
     environment:
@@ -505,14 +487,7 @@ services:
     image: postgres:16.3-alpine
     networks:
       edgex-network: null
-    ports:
-      - mode: ingress
-        host_ip: 127.0.0.1
-        target: 5432
-        published: "5432"
-        protocol: tcp
     read_only: true
-    restart: always
     security_opt:
       - no-new-privileges:true
     tmpfs:
@@ -523,8 +498,7 @@ services:
         source: /etc/localtime
         target: /etc/localtime
         read_only: true
-        bind:
-          create_host_path: true
+        bind: {}
       - type: volume
         source: edgex-init
         target: /edgex-init
@@ -540,29 +514,26 @@ services:
         read_only: true
         bind:
           selinux: z
-          create_host_path: true
+    depends_on:
+      security-bootstrapper:
+        condition: service_started
+        required: true
+      security-secretstore-setup:
+        condition: service_started
+        required: true
+    ports:
+      - mode: ingress
+        host_ip: 127.0.0.1
+        target: 5432
+        published: "5432"
+        protocol: tcp
   device-rest:
+    restart: always
+    container_name: edgex-device-rest
     command:
       - /device-rest
       - --registry
       - -cp=keeper.http://edgex-core-keeper:59890
-    container_name: edgex-device-rest
-    depends_on:
-      core-common-config-bootstrapper:
-        condition: service_started
-        required: true
-      core-data:
-        condition: service_started
-        required: true
-      core-keeper:
-        condition: service_started
-        required: true
-      core-metadata:
-        condition: service_started
-        required: true
-      security-bootstrapper:
-        condition: service_started
-        required: true
     entrypoint:
       - /edgex-init/ready_to_run_wait_install.sh
     environment:
@@ -586,11 +557,10 @@ services:
       STAGEGATE_SECRETSTORESETUP_TOKENS_READYPORT: "54322"
       STAGEGATE_WAITFOR_TIMEOUT: 60s
     hostname: edgex-device-rest
-    image: nexus3.edgexfoundry.org:10004/device-rest:latest
+    image: ghcr.io/edgexfoundry/device-rest:latest
     networks:
       edgex-network: null
     read_only: true
-    restart: always
     security_opt:
       - no-new-privileges:true
     user: 2002:2001
@@ -599,8 +569,7 @@ services:
         source: /etc/localtime
         target: /etc/localtime
         read_only: true
-        bind:
-          create_host_path: true
+        bind: {}
       - type: volume
         source: edgex-init
         target: /edgex-init
@@ -612,13 +581,6 @@ services:
         read_only: true
         bind:
           selinux: z
-          create_host_path: true
-  device-virtual:
-    command:
-      - /device-virtual
-      - --registry
-      - -cp=keeper.http://edgex-core-keeper:59890
-    container_name: edgex-device-virtual
     depends_on:
       core-common-config-bootstrapper:
         condition: service_started
@@ -635,6 +597,13 @@ services:
       security-bootstrapper:
         condition: service_started
         required: true
+  device-virtual:
+    restart: always
+    container_name: edgex-device-virtual
+    command:
+      - /device-virtual
+      - --registry
+      - -cp=keeper.http://edgex-core-keeper:59890
     entrypoint:
       - /edgex-init/ready_to_run_wait_install.sh
     environment:
@@ -658,11 +627,10 @@ services:
       STAGEGATE_SECRETSTORESETUP_TOKENS_READYPORT: "54322"
       STAGEGATE_WAITFOR_TIMEOUT: 60s
     hostname: edgex-device-virtual
-    image: nexus3.edgexfoundry.org:10004/device-virtual:latest
+    image: ghcr.io/edgexfoundry/device-virtual:latest
     networks:
       edgex-network: null
     read_only: true
-    restart: always
     security_opt:
       - no-new-privileges:true
     user: 2002:2001
@@ -671,8 +639,7 @@ services:
         source: /etc/localtime
         target: /etc/localtime
         read_only: true
-        bind:
-          create_host_path: true
+        bind: {}
       - type: volume
         source: edgex-init
         target: /edgex-init
@@ -684,20 +651,29 @@ services:
         read_only: true
         bind:
           selinux: z
-          create_host_path: true
+    depends_on:
+      core-common-config-bootstrapper:
+        condition: service_started
+        required: true
+      core-data:
+        condition: service_started
+        required: true
+      core-keeper:
+        condition: service_started
+        required: true
+      core-metadata:
+        condition: service_started
+        required: true
+      security-bootstrapper:
+        condition: service_started
+        required: true
   mqtt-broker:
+    restart: always
+    container_name: edgex-mqtt-broker
     command:
       - /usr/sbin/mosquitto
       - -c
       - /mosquitto/config/mosquitto.conf
-    container_name: edgex-mqtt-broker
-    depends_on:
-      security-bootstrapper:
-        condition: service_started
-        required: true
-      security-secretstore-setup:
-        condition: service_started
-        required: true
     entrypoint:
       - /edgex-init/messagebus_wait_install.sh
     environment:
@@ -725,14 +701,7 @@ services:
     image: eclipse-mosquitto:2.0
     networks:
       edgex-network: null
-    ports:
-      - mode: ingress
-        host_ip: 127.0.0.1
-        target: 1883
-        published: "1883"
-        protocol: tcp
     read_only: true
-    restart: always
     security_opt:
       - no-new-privileges:true
     user: root:root
@@ -752,22 +721,22 @@ services:
         read_only: true
         bind:
           selinux: z
-          create_host_path: true
-  rules-engine:
-    container_name: edgex-kuiper
     depends_on:
-      database:
-        condition: service_started
-        required: true
-      mqtt-broker:
-        condition: service_started
-        required: true
       security-bootstrapper:
         condition: service_started
         required: true
       security-secretstore-setup:
         condition: service_started
         required: true
+    ports:
+      - mode: ingress
+        host_ip: 127.0.0.1
+        target: 1883
+        published: "1883"
+        protocol: tcp
+  rules-engine:
+    restart: always
+    container_name: edgex-kuiper
     entrypoint:
       - /edgex-init/kuiper_wait_install.sh
     environment:
@@ -810,7 +779,6 @@ services:
     networks:
       edgex-network: null
     read_only: true
-    restart: always
     security_opt:
       - no-new-privileges:true
     user: kuiper:kuiper
@@ -819,8 +787,7 @@ services:
         source: /etc/localtime
         target: /etc/localtime
         read_only: true
-        bind:
-          create_host_path: true
+        bind: {}
       - type: volume
         source: kuiper-data
         target: /kuiper/data
@@ -855,25 +822,45 @@ services:
         read_only: true
         bind:
           selinux: z
-          create_host_path: true
-  secret-store:
-    command:
-      - server
-    container_name: edgex-secret-store
     depends_on:
+      database:
+        condition: service_started
+        required: true
+      mqtt-broker:
+        condition: service_started
+        required: true
       security-bootstrapper:
         condition: service_started
         required: true
+      security-secretstore-setup:
+        condition: service_started
+        required: true
+  secret-store:
     deploy:
       resources:
         limits:
           memory: "4189165977600"
+    restart: always
+    container_name: edgex-secret-store
+    command:
+      - server
     entrypoint:
       - /edgex-init/secretstore_wait_install.sh
     environment:
       BAO_ADDR: http://edgex-secret-store:8200
       BAO_CONFIG_DIR: /openbao/config
-      BAO_LOCAL_CONFIG: "listener \"tcp\" { \n  address = \"edgex-secret-store:8200\" \n  tls_disable = \"1\" \n  cluster_address = \"edgex-secret-store:8201\" \n} \nbackend \"file\" {\n  path = \"/openbao/file\"\n}\ndefault_lease_ttl = \"168h\" \nmax_lease_ttl = \"720h\"\ndisable_mlock = true\n"
+      BAO_LOCAL_CONFIG: |
+        listener "tcp" { 
+          address = "edgex-secret-store:8200" 
+          tls_disable = "1" 
+          cluster_address = "edgex-secret-store:8201" 
+        } 
+        backend "file" {
+          path = "/openbao/file"
+        }
+        default_lease_ttl = "168h" 
+        max_lease_ttl = "720h"
+        disable_mlock = true
       PROXY_SETUP_HOST: edgex-security-proxy-setup
       SKIP_SETCAP: "true"
       STAGEGATE_BOOTSTRAPPER_HOST: edgex-security-bootstrapper
@@ -894,13 +881,6 @@ services:
     memswap_limit: "4189165977600"
     networks:
       edgex-network: null
-    ports:
-      - mode: ingress
-        host_ip: 127.0.0.1
-        target: 8200
-        published: "8200"
-        protocol: tcp
-    restart: always
     tmpfs:
       - /openbao/config
     user: root:root
@@ -918,7 +898,18 @@ services:
         source: secret-store-logs
         target: /openbao/logs
         volume: {}
+    depends_on:
+      security-bootstrapper:
+        condition: service_started
+        required: true
+    ports:
+      - mode: ingress
+        host_ip: 127.0.0.1
+        target: 8200
+        published: "8200"
+        protocol: tcp
   security-bootstrapper:
+    restart: always
     container_name: edgex-security-bootstrapper
     environment:
       EDGEX_GROUP: "2001"
@@ -938,11 +929,10 @@ services:
       STAGEGATE_SECRETSTORESETUP_TOKENS_READYPORT: "54322"
       STAGEGATE_WAITFOR_TIMEOUT: 60s
     hostname: edgex-security-bootstrapper
-    image: nexus3.edgexfoundry.org:10004/security-bootstrapper:latest
+    image: ghcr.io/edgexfoundry/security-bootstrapper:latest
     networks:
       edgex-network: null
     read_only: true
-    restart: always
     security_opt:
       - no-new-privileges:true
     user: root:root
@@ -951,21 +941,14 @@ services:
         source: /etc/localtime
         target: /etc/localtime
         read_only: true
-        bind:
-          create_host_path: true
+        bind: {}
       - type: volume
         source: edgex-init
         target: /edgex-init
         volume: {}
   security-secretstore-setup:
+    restart: always
     container_name: edgex-security-secretstore-setup
-    depends_on:
-      secret-store:
-        condition: service_started
-        required: true
-      security-bootstrapper:
-        condition: service_started
-        required: true
     environment:
       CLIENTS_SECURITY_SECRETSTORE_SETUP_HOST: edgex-security-secretstore-setup
       EDGEX_ADD_KNOWN_SECRETS: postgres[app-rules-engine],message-bus[app-rules-engine],message-bus[device-rest],message-bus[device-virtual]
@@ -991,11 +974,10 @@ services:
       STAGEGATE_SECRETSTORESETUP_TOKENS_READYPORT: "54322"
       STAGEGATE_WAITFOR_TIMEOUT: 60s
     hostname: edgex-security-secretstore-setup
-    image: nexus3.edgexfoundry.org:10004/security-secretstore-setup:latest
+    image: ghcr.io/edgexfoundry/security-secretstore-setup:latest
     networks:
       edgex-network: null
     read_only: true
-    restart: always
     security_opt:
       - no-new-privileges:true
     tmpfs:
@@ -1007,8 +989,7 @@ services:
         source: /etc/localtime
         target: /etc/localtime
         read_only: true
-        bind:
-          create_host_path: true
+        bind: {}
       - type: volume
         source: edgex-init
         target: /edgex-init
@@ -1023,7 +1004,6 @@ services:
         target: /tmp/edgex/secrets
         bind:
           selinux: z
-          create_host_path: true
       - type: volume
         source: kuiper-sources
         target: /tmp/kuiper
@@ -1032,28 +1012,20 @@ services:
         source: kuiper-connections
         target: /tmp/kuiper-connections
         volume: {}
-  support-notifications:
-    command:
-      - /support-notifications
-      - --registry
-      - -cp=keeper.http://edgex-core-keeper:59890
-    container_name: edgex-support-notifications
     depends_on:
-      core-common-config-bootstrapper:
-        condition: service_started
-        required: true
-      core-keeper:
-        condition: service_started
-        required: true
-      database:
+      secret-store:
         condition: service_started
         required: true
       security-bootstrapper:
         condition: service_started
         required: true
-      security-secretstore-setup:
-        condition: service_started
-        required: true
+  support-notifications:
+    restart: always
+    container_name: edgex-support-notifications
+    command:
+      - /support-notifications
+      - --registry
+      - -cp=keeper.http://edgex-core-keeper:59890
     entrypoint:
       - /edgex-init/ready_to_run_wait_install.sh
     environment:
@@ -1077,11 +1049,10 @@ services:
       STAGEGATE_SECRETSTORESETUP_TOKENS_READYPORT: "54322"
       STAGEGATE_WAITFOR_TIMEOUT: 60s
     hostname: edgex-support-notifications
-    image: nexus3.edgexfoundry.org:10004/support-notifications:latest
+    image: ghcr.io/edgexfoundry/support-notifications:latest
     networks:
       edgex-network: null
     read_only: true
-    restart: always
     security_opt:
       - no-new-privileges:true
     user: 2002:2001
@@ -1090,8 +1061,7 @@ services:
         source: /etc/localtime
         target: /etc/localtime
         read_only: true
-        bind:
-          create_host_path: true
+        bind: {}
       - type: volume
         source: edgex-init
         target: /edgex-init
@@ -1103,13 +1073,6 @@ services:
         read_only: true
         bind:
           selinux: z
-          create_host_path: true
-  support-scheduler:
-    command:
-      - /support-scheduler
-      - --registry
-      - -cp=keeper.http://edgex-core-keeper:59890
-    container_name: edgex-support-scheduler
     depends_on:
       core-common-config-bootstrapper:
         condition: service_started
@@ -1126,6 +1089,13 @@ services:
       security-secretstore-setup:
         condition: service_started
         required: true
+  support-scheduler:
+    restart: always
+    container_name: edgex-support-scheduler
+    command:
+      - /support-scheduler
+      - --registry
+      - -cp=keeper.http://edgex-core-keeper:59890
     entrypoint:
       - /edgex-init/ready_to_run_wait_install.sh
     environment:
@@ -1148,17 +1118,10 @@ services:
       STAGEGATE_SECRETSTORESETUP_TOKENS_READYPORT: "54322"
       STAGEGATE_WAITFOR_TIMEOUT: 60s
     hostname: edgex-support-scheduler
-    image: nexus3.edgexfoundry.org:10004/support-scheduler:latest
+    image: ghcr.io/edgexfoundry/support-scheduler:latest
     networks:
       edgex-network: null
-    ports:
-      - mode: ingress
-        host_ip: 127.0.0.1
-        target: 59863
-        published: "59863"
-        protocol: tcp
     read_only: true
-    restart: always
     security_opt:
       - no-new-privileges:true
     user: 2002:2001
@@ -1167,8 +1130,7 @@ services:
         source: /etc/localtime
         target: /etc/localtime
         read_only: true
-        bind:
-          create_host_path: true
+        bind: {}
       - type: volume
         source: edgex-init
         target: /edgex-init
@@ -1180,12 +1142,6 @@ services:
         read_only: true
         bind:
           selinux: z
-          create_host_path: true
-  ui:
-    command:
-      - ./edgex-ui-server
-      - --configDir=res/docker
-    container_name: edgex-ui-go
     depends_on:
       core-common-config-bootstrapper:
         condition: service_started
@@ -1193,7 +1149,7 @@ services:
       core-keeper:
         condition: service_started
         required: true
-      core-metadata:
+      database:
         condition: service_started
         required: true
       security-bootstrapper:
@@ -1202,75 +1158,12 @@ services:
       security-secretstore-setup:
         condition: service_started
         required: true
-    entrypoint:
-      - /edgex-init/ready_to_run_wait_install.sh
-    environment:
-      BAO_ADDR: http://edgex-secret-store:8200
-      CLIENTS_CORE_COMMAND_HOST: core-command.edgex.ziti
-      CLIENTS_CORE_COMMAND_PORT: "80"
-      CLIENTS_CORE_COMMAND_SECURITYOPTIONS_MODE: zerotrust
-      CLIENTS_CORE_DATA_HOST: core-data.edgex.ziti
-      CLIENTS_CORE_DATA_PORT: "80"
-      CLIENTS_CORE_DATA_SECURITYOPTIONS_MODE: zerotrust
-      CLIENTS_CORE_METADATA_HOST: core-metadata.edgex.ziti
-      CLIENTS_CORE_METADATA_PORT: "80"
-      CLIENTS_CORE_METADATA_SECURITYOPTIONS_MODE: zerotrust
-      CLIENTS_RULES_ENGINE_HOST: rules-engine.edgex.ziti
-      CLIENTS_RULES_ENGINE_PORT: "80"
-      CLIENTS_RULES_ENGINE_SECURITYOPTIONS_MODE: zerotrust
-      CLIENTS_SECURITY_SECRETSTORE_SETUP_HOST: edgex-security-secretstore-setup
-      CLIENTS_SUPPORT_NOTIFICATIONS_HOST: support-notifications.edgex.ziti
-      CLIENTS_SUPPORT_NOTIFICATIONS_PORT: "80"
-      CLIENTS_SUPPORT_NOTIFICATIONS_SECURITYOPTIONS_MODE: zerotrust
-      EDGEX_SECURITY_SECRET_STORE: "true"
-      PROXY_SETUP_HOST: edgex-security-proxy-setup
-      SECRETSTORE_HOST: edgex-secret-store
-      SERVICE_HOST: edgex-ui-go
-      STAGEGATE_BOOTSTRAPPER_HOST: edgex-security-bootstrapper
-      STAGEGATE_BOOTSTRAPPER_STARTPORT: "54321"
-      STAGEGATE_DATABASE_HOST: edgex-postgres
-      STAGEGATE_DATABASE_PORT: "5432"
-      STAGEGATE_DATABASE_READYPORT: "5432"
-      STAGEGATE_PROXYSETUP_READYPORT: "54325"
-      STAGEGATE_READY_TORUNPORT: "54329"
-      STAGEGATE_REGISTRY_HOST: edgex-core-keeper
-      STAGEGATE_REGISTRY_PORT: "59890"
-      STAGEGATE_REGISTRY_READYPORT: "54324"
-      STAGEGATE_SECRETSTORESETUP_HOST: edgex-security-secretstore-setup
-      STAGEGATE_SECRETSTORESETUP_TOKENS_READYPORT: "54322"
-      STAGEGATE_WAITFOR_TIMEOUT: 60s
-    hostname: edgex-ui-go
-    image: nexus3.edgexfoundry.org:10004/edgex-ui:latest
-    networks:
-      edgex-network: null
     ports:
       - mode: ingress
-        target: 4000
-        published: "4000"
+        host_ip: 127.0.0.1
+        target: 59863
+        published: "59863"
         protocol: tcp
-    read_only: true
-    restart: always
-    security_opt:
-      - no-new-privileges:true
-    user: 2002:2001
-    volumes:
-      - type: bind
-        source: /etc/localtime
-        target: /etc/localtime
-        read_only: true
-        bind:
-          create_host_path: true
-      - type: volume
-        source: edgex-init
-        target: /edgex-init
-        volume: {}
-      - type: bind
-        source: /tmp/edgex/secrets/ui
-        target: /tmp/edgex/secrets/ui
-        read_only: true
-        bind:
-          selinux: z
-          create_host_path: true
 networks:
   edgex-network:
     name: edgex_edgex-network

@@ -55,7 +55,6 @@ sleep 1
 makeCoreService 'core-command'
 makeCoreService 'core-data'
 makeCoreService 'core-metadata'
-makeCoreService 'ui'
 
 makeSupportService 'rules-engine'
 makeSupportService 'support-notifications'
@@ -103,7 +102,6 @@ ziti edge create service-policy healthcheck-support-dial Dial --identity-roles "
 ziti edge create service-policy healthcheck-device-dial Dial --identity-roles "#healthchecker" --service-roles "#device.svc"
 ziti edge create service-policy healthcheck-application-dial Dial --identity-roles "#healthchecker" --service-roles "#application.svc"
 
-ziti edge create service-policy ui-support-dial Dial --identity-roles "#edgex.ui.server" --service-roles "#support.svc"
 
 ziti edge enroll ${OPENZITI_PERSISTENCE_PATH}/healthcheck.jwt
 

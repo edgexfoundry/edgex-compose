@@ -20,7 +20,7 @@ volumes:
 
 services:
   security-spire-server:
-    image: ${CORE_EDGEX_REPOSITORY}/security-spire-server${ARCH}:${CORE_EDGEX_VERSION}
+    image: ${CORE_EDGEX_REPOSITORY}/security-spire-server:${CORE_EDGEX_VERSION}
     entrypoint:
       - /edgex-init/ready_to_run_wait_install.sh
     command: docker-entrypoint.sh
@@ -52,7 +52,7 @@ services:
       - no-new-privileges:true
 
   security-spire-agent:
-    image: ${CORE_EDGEX_REPOSITORY}/security-spire-agent${ARCH}:${CORE_EDGEX_VERSION}
+    image: ${CORE_EDGEX_REPOSITORY}/security-spire-agent:${CORE_EDGEX_VERSION}
     entrypoint:
       - /edgex-init/ready_to_run_wait_install.sh
     command: docker-entrypoint.sh
@@ -84,7 +84,7 @@ services:
       - no-new-privileges:true
 
   security-spire-config:
-    image: ${CORE_EDGEX_REPOSITORY}/security-spire-config${ARCH}:${CORE_EDGEX_VERSION}
+    image: ${CORE_EDGEX_REPOSITORY}/security-spire-config:${CORE_EDGEX_VERSION}
     entrypoint:
       - /edgex-init/ready_to_run_wait_install.sh
     command: docker-entrypoint.sh
@@ -111,7 +111,7 @@ services:
       - no-new-privileges:true
 
   security-spiffe-token-provider:
-    image: ${CORE_EDGEX_REPOSITORY}/security-spiffe-token-provider${ARCH}:${CORE_EDGEX_VERSION}
+    image: ${CORE_EDGEX_REPOSITORY}/security-spiffe-token-provider:${CORE_EDGEX_VERSION}
     entrypoint:
       - /edgex-init/ready_to_run_wait_install.sh
     command: /security-spiffe-token-provider --registry ${CP_FLAGS}

@@ -15,7 +15,7 @@
 
 services:
   device-snmp:
-    image: ${DEVICE_SVC_REPOSITORY}/device-snmp${ARCH}:${DEVICE_SNMP_VERSION}
+    image: ${DEVICE_SVC_REPOSITORY}/device-snmp:${DEVICE_SNMP_VERSION}
     command: "${CP_FLAGS} --registry"
     ports:
       - "127.0.0.1:59993:59993"

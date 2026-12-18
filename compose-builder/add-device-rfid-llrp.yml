@@ -15,7 +15,7 @@
 
 services:
   device-rfid-llrp:
-    image: ${DEVICE_SVC_REPOSITORY}/device-rfid-llrp${ARCH}:${DEVICE_LLRP_VERSION}
+    image: ${DEVICE_SVC_REPOSITORY}/device-rfid-llrp:${DEVICE_LLRP_VERSION}
     command: "${CP_FLAGS} --registry"
     ports:
     - "127.0.0.1:59989:59989"
