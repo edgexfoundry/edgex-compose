@@ -15,7 +15,7 @@
 
 services:
   device-mqtt:
-    image: ${DEVICE_SVC_REPOSITORY}/device-mqtt${ARCH}:${DEVICE_MQTT_VERSION}
+    image: ${DEVICE_SVC_REPOSITORY}/device-mqtt:${DEVICE_MQTT_VERSION}
     command: "${CP_FLAGS} --registry"
     ports:
       - "127.0.0.1:59982:59982"

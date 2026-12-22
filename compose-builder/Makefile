@@ -56,7 +56,7 @@ TAF_BROKER_YAML=add-taf-mqtt-broker-mosquitto.yml
 # Dashes at beginning & end of line ensure space before/after the first/last option on that line
 # and don't impact the option list
 define OPTIONS
- - arm64 no-secty dev app-dev device-dev ui-dev delayed-start -
+ - no-secty dev app-dev device-dev delayed-start -
  - nats-bus mqtt-broker mqtt-verbose nanomq -
  - taf-secty taf-no-secty taf-perf taf-perf-no-secty -
  - ds-onvif-camera ds-usb-camera ds-bacnet-ip ds-bacnet-mstp ds-modbus ds-mqtt ds-rest ds-snmp ds-virtual ds-llrp -
@@ -97,12 +97,12 @@ ifeq (dev, $(filter dev,$(ARGS)))
 endif
 ifeq (app-dev, $(filter app-dev,$(ARGS)))
 	export APP_SVC_REPOSITORY=edgexfoundry
-	export APP_SVC_DEV=-dev
 	export APP_SERVICE_CONFIG_VERSION=$(DOCKER_TAG)
 	export APP_LLRP_VERSION=$(DOCKER_TAG)
 endif
 ifeq (device-dev, $(filter device-dev,$(ARGS)))
 	export DEVICE_SVC_REPOSITORY=edgexfoundry
+	export DEVICE_C_SVC_REPOSITORY=edgexfoundry
 	export DEVICE_BACNET_VERSION=$(DOCKER_TAG)
 	export DEVICE_CAMERA_VERSION=$(DOCKER_TAG)
 	export DEVICE_MODBUS_VERSION=$(DOCKER_TAG)
@@ -119,15 +119,8 @@ ifeq (device-dev, $(filter device-dev,$(ARGS)))
 	export DEVICE_OPCUA_VERSION=$(DOCKER_TAG)
 	export DEVICE_CAN_VERSION=$(DOCKER_TAG)
 endif
-ifeq (ui-dev, $(filter ui-dev,$(ARGS)))
-	export UI_REPOSITORY=edgexfoundry
-	export EDGEX_UI_VERSION=$(DOCKER_TAG)
-endif
-ifeq (arm64, $(filter arm64,$(ARGS)))
-	export ARCH=-arm64
-else
-	export ARCH=
-endif
+# Only the C device services still have per-architecture images. Set ARCH=-arm64 in the environment to use them on ARM64.
+export ARCH?=
 
 ifeq (mqtt-verbose, $(filter mqtt-verbose,$(ARGS)))
 	export MQTT_VERBOSE=-v
@@ -1088,25 +1081,16 @@ build: build-canned build-taf
 
 build-canned:
 	make compose ds-rest ds-virtual
-	make compose ds-rest ds-virtual arm64
 	make compose ds-rest ds-virtual asc-sample
-	make compose ds-rest ds-virtual asc-sample arm64
 	make compose ds-rest ds-virtual no-secty
-	make compose ds-rest ds-virtual no-secty arm64
 	make compose ds-rest ds-virtual asc-sample no-secty
-	make compose ds-rest ds-virtual asc-sample no-secty arm64
 	make compose ds-rest ds-virtual zero-trust
-	make compose ds-rest ds-virtual zero-trust arm64
 
 build-taf:
 	make taf-compose taf-secty mqtt-verbose
 	make taf-compose taf-no-secty mqtt-verbose
-	make taf-compose taf-secty mqtt-verbose arm64
-	make taf-compose taf-no-secty mqtt-verbose arm64
 	make taf-compose-perf taf-perf
 	make taf-compose-perf taf-perf-no-secty
-	make taf-compose-perf taf-perf arm64
-	make taf-compose-perf taf-perf-no-secty arm64
 
 build-taf-nanomq:
 	make taf-compose taf-no-secty nanomq no-secty
@@ -1114,13 +1098,13 @@ build-taf-nanomq:
 	make taf-compose-perf taf-perf-no-secty nanomq no-secty
 
 compose: gen
-	cat gen-header docker-compose.yml > $(RELEASE_FOLDER)/docker-compose$(NO_SECURITY)$(APP_SAMPLE)$(BUS)$(NANOMQ)$(ZERO_TRUST_COMPOSE)$(ARCH).yml
+	cat gen-header docker-compose.yml > $(RELEASE_FOLDER)/docker-compose$(NO_SECURITY)$(APP_SAMPLE)$(BUS)$(NANOMQ)$(ZERO_TRUST_COMPOSE).yml
 
 taf-compose: gen
-	cat gen-header docker-compose.yml > $(RELEASE_FOLDER)/taf/docker-compose-taf$(NO_SECURITY)$(BUS)$(NANOMQ)$(REGISTRY)$(DATABASE)$(ARCH).yml
+	cat gen-header docker-compose.yml > $(RELEASE_FOLDER)/taf/docker-compose-taf$(NO_SECURITY)$(BUS)$(NANOMQ)$(REGISTRY)$(DATABASE).yml
 
 taf-compose-perf: gen
-	cat gen-header docker-compose.yml > $(RELEASE_FOLDER)/taf/docker-compose-taf-perf$(NO_SECURITY)$(BUS)$(NANOMQ)$(ARCH).yml
+	cat gen-header docker-compose.yml > $(RELEASE_FOLDER)/taf/docker-compose-taf-perf$(NO_SECURITY)$(BUS)$(NANOMQ).yml
 
 run: gen
 	${DOCKER_COMPOSE}  -p edgex up -d $(SERVICES)

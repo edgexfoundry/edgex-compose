@@ -29,7 +29,7 @@ volumes:
 
 services:
   core-keeper:
-    image: ${CORE_EDGEX_REPOSITORY}/core-keeper${ARCH}:${CORE_EDGEX_VERSION}
+    image: ${CORE_EDGEX_REPOSITORY}/core-keeper:${CORE_EDGEX_VERSION}
     user: "${EDGEX_USER}:${EDGEX_GROUP}"
     ports:
       - "127.0.0.1:59890:59890"
@@ -59,7 +59,7 @@ services:
       - database
 
   support-notifications:
-    image: ${CORE_EDGEX_REPOSITORY}/support-notifications${ARCH}:${CORE_EDGEX_VERSION}
+    image: ${CORE_EDGEX_REPOSITORY}/support-notifications:${CORE_EDGEX_VERSION}
     command: --registry ${CP_FLAGS}
     user: "${EDGEX_USER}:${EDGEX_GROUP}"
     ports:
@@ -85,7 +85,7 @@ services:
       - /etc/localtime:/etc/localtime:ro
 
   support-scheduler:
-    image: ${CORE_EDGEX_REPOSITORY}/support-scheduler${ARCH}:${CORE_EDGEX_VERSION}
+    image: ${CORE_EDGEX_REPOSITORY}/support-scheduler:${CORE_EDGEX_VERSION}
     command: --registry ${CP_FLAGS}
     user: "${EDGEX_USER}:${EDGEX_GROUP}"
     ports:
@@ -111,7 +111,7 @@ services:
       - /etc/localtime:/etc/localtime:ro
 
   core-metadata:
-    image: ${CORE_EDGEX_REPOSITORY}/core-metadata${ARCH}:${CORE_EDGEX_VERSION}
+    image: ${CORE_EDGEX_REPOSITORY}/core-metadata:${CORE_EDGEX_VERSION}
     command: --registry ${CP_FLAGS}
     user: "${EDGEX_USER}:${EDGEX_GROUP}"
     ports:
@@ -136,7 +136,7 @@ services:
       - /etc/localtime:/etc/localtime:ro
 
   core-data:
-    image: ${CORE_EDGEX_REPOSITORY}/core-data${ARCH}:${CORE_EDGEX_VERSION}
+    image: ${CORE_EDGEX_REPOSITORY}/core-data:${CORE_EDGEX_VERSION}
     command: --registry ${CP_FLAGS}
     user: "${EDGEX_USER}:${EDGEX_GROUP}"
     ports:
@@ -162,7 +162,7 @@ services:
       - /etc/localtime:/etc/localtime:ro
 
   core-command:
-    image: ${CORE_EDGEX_REPOSITORY}/core-command${ARCH}:${CORE_EDGEX_VERSION}
+    image: ${CORE_EDGEX_REPOSITORY}/core-command:${CORE_EDGEX_VERSION}
     command: --registry ${CP_FLAGS}
     user: "${EDGEX_USER}:${EDGEX_GROUP}"
     ports:
@@ -190,7 +190,7 @@ services:
       - /etc/localtime:/etc/localtime:ro
 
   core-common-config-bootstrapper:
-    image: ${CORE_EDGEX_REPOSITORY}/core-common-config-bootstrapper${ARCH}:${CORE_EDGEX_VERSION}
+    image: ${CORE_EDGEX_REPOSITORY}/core-common-config-bootstrapper:${CORE_EDGEX_VERSION}
     command: /core-common-config-bootstrapper --registry ${CP_FLAGS}
     user: "${EDGEX_USER}:${EDGEX_GROUP}"
     container_name: edgex-core-common-config-bootstrapper
@@ -215,7 +215,7 @@ services:
       - /etc/localtime:/etc/localtime:ro
 
   app-rules-engine:
-    image: ${APP_SVC_REPOSITORY}/app-service-configurable${ARCH}:${APP_SERVICE_CONFIG_VERSION}
+    image: ${APP_SVC_REPOSITORY}/app-service-configurable:${APP_SERVICE_CONFIG_VERSION}
     command: --registry ${CP_FLAGS}
     user: "${EDGEX_USER}:${EDGEX_GROUP}"
     ports:
@@ -269,24 +269,3 @@ services:
       - database
     security_opt:
       - no-new-privileges:true
-
-  ui:
-    image: ${UI_REPOSITORY}/edgex-ui${ARCH}:${EDGEX_UI_VERSION}
-    ports:
-      - "4000:4000"
-    container_name: edgex-ui-go
-    hostname: edgex-ui-go
-    env_file:
-      - common-non-security.env
-    environment:
-      SERVICE_HOST: edgex-ui-go
-    read_only: true
-    restart: always
-    networks:
-      - edgex-network
-    security_opt:
-      - no-new-privileges:true
-    user: "${EDGEX_USER}:${EDGEX_GROUP}"
-    volumes:
-      # use host timezone
-      - /etc/localtime:/etc/localtime:ro

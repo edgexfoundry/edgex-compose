@@ -18,7 +18,7 @@ volumes:
 
 services:
   app-rfid-llrp-inventory:
-    image: ${APP_SVC_REPOSITORY}/app-rfid-llrp-inventory${ARCH}:${APP_LLRP_VERSION}
+    image: ${APP_SVC_REPOSITORY}/app-rfid-llrp-inventory:${APP_LLRP_VERSION}
     command: "--registry ${CP_FLAGS}"
     ports:
       - 127.0.0.1:59711:59711/tcp

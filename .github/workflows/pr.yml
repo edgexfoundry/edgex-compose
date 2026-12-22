@@ -1,0 +1,56 @@
+name: PR Check
+on:
+  pull_request:
+    branches: [main]
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  # The compose files in the root and taf/ folders are generated from compose-builder. Fail if they are out of date.
+  generated-files:
+    runs-on: ubuntu-latest
+    env:
+      # Pin Docker Compose (v5.8.1 in docker:29.10.2-cli) and the secret store memory limit, which make build
+      # reads from the host by default, so the output does not depend on the runner
+      REGENERATE: >-
+        docker run --rm -e TOTAL_SYSTEM_MEMORY=3995100m -v "$PWD":/work -w /work/compose-builder docker:29.10.2-cli
+        sh -c 'apk add -q make bash sed && make build'
+    steps:
+      - uses: actions/checkout@v7
+      - run: eval "$REGENERATE"
+      - run: |
+          if [ -n "$(git status --porcelain)" ]; then
+            git status --short
+            git diff
+            echo "::error::Generated compose files are out of date. Regenerate them from the repository root with: $REGENERATE"
+            exit 1
+          fi
+
+  # Every image in the compose files must be pullable without logging in, for both amd64 and arm64:
+  # the same compose files run on both
+  images:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          set -uo pipefail
+          failed=0
+          for image in $(awk '$1 == "image:" {print $2}' docker-compose*.yml taf/docker-compose*.yml | sort -u); do
+            if ! out=$(docker buildx imagetools inspect "$image" --format '{{json .Image}}' 2>&1); then
+              echo "::error::$image cannot be pulled anonymously: $(echo "$out" | tail -n1)"
+              failed=1
+              continue
+            fi
+            # A multi-platform image is a map keyed by platform, a single-platform image is its config
+            platforms=$(echo "$out" | jq -r 'if has("architecture") then "\(.os)/\(.architecture)" else keys[] end')
+            for platform in linux/amd64 linux/arm64; do
+              if ! grep -qx "$platform" <<< "$platforms"; then
+                echo "::error::$image has no $platform image (has: $(echo $platforms))"
+                failed=1
+              fi
+            done
+            echo "$image: $(echo $platforms)"
+          done
+          exit $failed

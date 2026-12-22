@@ -22,7 +22,7 @@ volumes:
 
 services:
   security-bootstrapper:
-    image: ${CORE_EDGEX_REPOSITORY}/security-bootstrapper${ARCH}:${CORE_EDGEX_VERSION}
+    image: ${CORE_EDGEX_REPOSITORY}/security-bootstrapper:${CORE_EDGEX_VERSION}
     user: "root:root" # Must run as root
     container_name: edgex-security-bootstrapper
     hostname: edgex-security-bootstrapper
@@ -43,7 +43,7 @@ services:
       - no-new-privileges:true
 
   security-secretstore-setup:
-    image: ${CORE_EDGEX_REPOSITORY}/security-secretstore-setup${ARCH}:${CORE_EDGEX_VERSION}
+    image: ${CORE_EDGEX_REPOSITORY}/security-secretstore-setup:${CORE_EDGEX_VERSION}
     user: "root:root" # must run as root
     container_name: edgex-security-secretstore-setup
     hostname: edgex-security-secretstore-setup
@@ -227,16 +227,3 @@ services:
       - /tmp/edgex/secrets/app-rules-engine:/tmp/edgex/secrets/app-rules-engine:ro,z
     depends_on:
       - security-bootstrapper
-
-  ui:
-    env_file:
-      - common-security.env
-      - common-sec-stage-gate.env
-    entrypoint: [ "/edgex-init/ready_to_run_wait_install.sh" ]
-    command: "./edgex-ui-server --configDir=res/docker"
-    volumes:
-      - edgex-init:/edgex-init:ro
-      - /tmp/edgex/secrets/ui:/tmp/edgex/secrets/ui:ro,z
-    depends_on:
-      - security-bootstrapper
-      - security-secretstore-setup

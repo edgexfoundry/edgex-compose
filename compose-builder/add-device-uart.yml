@@ -15,7 +15,7 @@
 
 services:
   device-uart:
-    image: ${DEVICE_SVC_REPOSITORY}/device-uart${ARCH}:${DEVICE_UART_VERSION}
+    image: ${DEVICE_SVC_REPOSITORY}/device-uart:${DEVICE_UART_VERSION}
     command: "${CP_FLAGS} --registry"
     ports:
       - "127.0.0.1:59995:59995"

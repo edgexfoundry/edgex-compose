@@ -16,7 +16,7 @@
 
 services:
   device-onvif-camera:
-    image: ${DEVICE_SVC_REPOSITORY}/device-onvif-camera${ARCH}:${DEVICE_ONVIFCAM_VERSION}
+    image: ${DEVICE_SVC_REPOSITORY}/device-onvif-camera:${DEVICE_ONVIFCAM_VERSION}
     command: "${CP_FLAGS} --registry"
     ports:
       - "127.0.0.1:59984:59984"

@@ -14,7 +14,15 @@ This folder contains the `Compose Builder` which is made up of **source** compos
 
 The Makefile in this folder expects the `docker compose` CLI command to be on the path or it expects you to supply
 a valid `docker compose` command by setting `DOCKER_COMPOSE`. The version of `docker compose` must be equal or greater 
-than `Docker Compose version v2.24.4`. 
+than `Docker Compose version v5.0.2`. The generated compose files rely on bind mount source directories being created
+by default, which older versions do not do.
+
+The compose files in the root and `taf` folders are generated with `Docker Compose version v5.8.1`. To regenerate them
+with the same version as the PR check, run from the repository root:
+
+```bash
+docker run --rm -e TOTAL_SYSTEM_MEMORY=3995100m -v "$PWD":/work -w /work/compose-builder docker:29.10.2-cli sh -c 'apk add -q make bash sed && make build'
+```
 
 The old stand-alone `docker-compose` tool is no longer supported.
 See https://docs.docker.com/compose/install/ for installation details for the latest `docker compose` CLI command.
@@ -54,9 +62,9 @@ The `Extending using multiple Compose files` approach along with environment fil
 This folder contains the following compose files:
 
 - **docker-compose-base.yml**<br/>
-  Base non-secure mode compose file. Contains all the services that run in the non-secure configuration, including the UI.
+  Base non-secure mode compose file. Contains all the services that run in the non-secure configuration.
 - **docker-compose-base-postgres.yml**<br/>
-  Base non-secure mode compose file with PostgreSQL as database. Contains all the services that run in the non-secure configuration, including the UI.
+  Base non-secure mode compose file with PostgreSQL as database. Contains all the services that run in the non-secure configuration.
 - **add-security.yml**<br/>
     Security **extending** compose file. Adds the additional security services and configuration of services so that all the services are running in the secure configuration.
 - **add-delayed-start-services.yml**<br/>
@@ -176,23 +184,15 @@ Generates the all standard Edgex compose file variations and the TAF testing com
 
 Standard compose variations are:
    full secure (docker-compose.yml)
-   full secure for arm64 (docker-compose-arm64.yml)
    full secure with app-sample (docker-compose-with-app-sample.yml)
-   full secure with app-sample for arm64 (docker-compose-with-app-sample-arm64.yml)
    non-secure (docker-compose-no-secty.yml)
-   non-secure for arm64 (docker-compose-no-secty-arm64.yml)
    non-secure with app-sample (docker-compose-no-secty-with-app-sample.yml)
-   non-secure with app-sample for arm64 (docker-compose-no-secty-with-app-sample-arm64.yml)
 
  TAF compose variations are:
    full secure general testing (docker-compose-taf.yml)
-   full secure general testing for arm64 (docker-compose-taf-arm64.yml)
    non-secure general testing (docker-compose-taf-no-secty.yml)
-   non-secure general testing for arm64 (docker-compose-taf-no-secty-arm64.yml)
    full secure perf testing (docker-compose-taf-perf.yml)
-   full secure perf testing for arm64 (docker-compose-taf-perf-arm64.yml)
    non-secure perf testing (docker-compose-taf-perf-no-secty.yml)
-   non-secure perf testing for arm64 (docker-compose-taf-perf-no-secty-arm64.yml)
 ```
 #### Run
 
@@ -202,15 +202,12 @@ Runs the EdgeX services as specified by:
 Options:
     zero-trust:       Runs with OpenZiti support for zero-trust networking
     no-secty:         Runs in Non-Secure Mode, otherwise runs in Secure Mode
-    arm64:            Runs using ARM64 images
     dev:              Runs using local built images from edgex-go repo
                       'make docker' creates local docker images tagged with '0.0.0-dev'
     app-dev:          Runs using local built images from application service repos
                       'make docker' creates local docker images tagged with '0.0.0-dev`
     device-dev:       Runs using local built images from device service repos
                       'make docker' creates local docker images tagged with '0.0.0-dev'
-    ui-dev:           Runs using local built images from edgex-ui-go repo
-                      'make docker' creates local docker image tagged with '0.0.0-dev'
     delayed-start:    Runs with delayed start services- 
                       spire related services and spiffe-token-provider service included
     ds-modbus:        Runs with device-modbus included
@@ -273,7 +270,6 @@ Options:
     zero-trust:       Pulls images for OpenZiti, supporting zero-trust networking
     no-secty:         Pulls images for Non-Secure Mode, otherwise pull images 
                       for Secure Mode
-    arm64:            Pulls ARM64 version of images
     delayed-start:    Pull includes delayed start services- spire related services 
                       and spiffe-token-provider service
     ds-bacnet-ip:     Pull includes device-bacnet-ip
@@ -320,15 +316,12 @@ Options:
     zero-trust:       Generates with OpenZiti support for zero-trust networking included
     no-secty:         Generates non-secure compose,
                       otherwise generates secure compose file
-    arm64:            Generates compose file using ARM64 images
     dev:              Generates using local built images from edgex-go repo
                       'make docker' creates local docker images tagged with '0.0.0-dev'
     app-dev:          Generates using local built images from application service repos
                       'make docker' creates local docker images tagged with '0.0.0-dev`
     device-dev:       Generates using local built images from device service repos
                       'make docker' creates local docker images tagged with '0.0.0-dev'
-    ui-dev:           Generates using local built images from edgex-ui-go repo
-                      'make docker' creates local docker image tagged with '0.0.0-dev'
     delayed-start:    Generates compose file with delayed start services- spire 
                       related services and spiffe-token-provider service included
     ds-modbus:        Generates compose file with device-modbus included
@@ -379,7 +372,6 @@ Runs 'down' and removes all stopped containers, all volumes and all networks use
 get-token [options] 
 Generates a API gateway access token as specified by:
 Options:
-    arm64:  Generates a API gateway access token using ARM64 image
     dev:    Generates a API gateway access token using local dev built docker image
             'make docker' creates local docker images tagged with '0.0.0-dev'    
 ```
@@ -389,7 +381,6 @@ Options:
 upload-tls-cert [options] <environment_variables>
 Upload a bring-your-own (BYO) TLS certificate to the API gateway as specified by:
 Options:
-    arm64:  Upload TLS certificate to the API gateway server using ARM64 image
     dev:    Upload TLS certificate to the API gateway server using local dev built docker image
             'make docker' creates local docker images tagged with '0.0.0-dev'    
     Environment Variables: 
@@ -427,15 +418,12 @@ Generates the EdgeX compose file as specified by options and stores them in the 
 Options:
     zero-trust:       Generates compose file with OpenZiti support for zero-trust networking included
     no-secty:         Generates non-secure compose file, otherwise generates secure compose file
-    arm64:            Generates compose file using ARM64 images
     dev:              Generates using local built images from edgex-go repo
                       'make docker' creates local docker images tagged with '0.0.0-dev'
     app-dev:          Generates using local built images from application service repos
                       'make docker' creates local docker images tagged with '0.0.0-dev`
     device-dev:       Generates using local built images from device service repos
                       'make docker' creates local docker images tagged with '0.0.0-dev'
-    ui-dev:           Generates using local built images from edgex-ui-go repo
-                      'make docker' creates local docker image tagged with '0.0.0-dev'
     delayed-start:    Generates compose file with delayed start services- spire related services and
                       spiffe-token-provider service included
     ds-bacnet-ip:     Generates compose file with device-bacnet-ip included
@@ -481,7 +469,6 @@ Generates a TAF general testing compose file as specified by options and stores 
 Options:
     taf-secty:	  Generates general TAF testing compose file with security services
     taf-no-secty: Generates general TAF testing compose file without security services
-    arm64:        Generates TAF compose file using ARM64 images
 ```
 
 #### Taf Perf Compose
@@ -493,8 +480,11 @@ Generates a TAF performance testing compose file as specified by options and sto
 Options:
     taf-secty:	  Generates performance TAF testing compose file with security services
     taf-no-secty: Generates performance TAF testing compose file without security services
-    arm64:        Generates TAF compose file using ARM64 images
 ```
+
+#### Images for C device services on ARM64
+
+The Go service images are multi-arch. The C device services (`device-bacnet`, `device-can`, `device-coap`) still have separate ARM64 images named with an `-arm64` suffix. To use them, set `ARCH` in the environment, for example `ARCH=-arm64 make run ds-bacnet-ip`. Do not regenerate the compose files in the repository this way: the output file names do not include the architecture.
 
 #### Generation with custom memory limitations
 

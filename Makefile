@@ -13,7 +13,7 @@
 #  *
 #  *******************************************************************************/
 
-.PHONY: help portainer portainer-down pull run pull-ui run-ui down-ui down clean get-token openziti openziti-down zero-trust
+.PHONY: help portainer portainer-down pull run down clean get-token openziti openziti-down zero-trust
 .SILENT: help get-token
 
 help:
@@ -22,7 +22,7 @@ help:
 ARGS:=$(wordlist 2,$(words $(MAKECMDGOALS)),$(MAKECMDGOALS))
 $(eval $(ARGS):;@:)
 
-OPTIONS:=" arm64 no-secty app-sample zero-trust " # Must have spaces around words for `filter-out` function to work properly
+OPTIONS:=" no-secty app-sample zero-trust " # Must have spaces around words for `filter-out` function to work properly
 
 # This tool now only supports compose V2, aka "docker compose" as it has replaced to old docker-compose tool.
 DOCKER_COMPOSE=docker compose
@@ -36,10 +36,6 @@ ifneq (,$(wildcard /run/user/$(USERID)/docker.sock))
     export DOCKER_SOCKET_PATH := /run/user/$(USERID)/docker.sock
 endif
 
-ifeq (arm64, $(filter arm64,$(ARGS)))
-	ARM64=-arm64
-	ARM64_OPTION=arm64
-endif
 ifeq (no-secty, $(filter no-secty,$(ARGS)))
 	NO_SECURITY:=-no-secty
 endif
@@ -79,10 +75,10 @@ openziti-clean:
 	${DOCKER_COMPOSE} -p edgex -f docker-compose-openziti.yml down -v
 
 pull:
-	${DOCKER_COMPOSE} -f docker-compose${NO_SECURITY}${ZERO_TRUST_OPTION}${ARM64}.yml pull ${SERVICES}
+	${DOCKER_COMPOSE} -f docker-compose${NO_SECURITY}${ZERO_TRUST_OPTION}.yml pull ${SERVICES}
 
 run:
-	${DOCKER_COMPOSE} -p edgex -f docker-compose${NO_SECURITY}${APP_SAMPLE}${ZERO_TRUST_OPTION}${ARM64}.yml up -d ${SERVICES}
+	${DOCKER_COMPOSE} -p edgex -f docker-compose${NO_SECURITY}${APP_SAMPLE}${ZERO_TRUST_OPTION}.yml up -d ${SERVICES}
 
 down:
 	$(COMPOSE_DOWN)
@@ -92,5 +88,4 @@ clean:
 
 get-token:
 	DEV=$(DEV) \
-	ARCH=$(ARCH) \
 	cd ./compose-builder; sh get-api-gateway-token.sh

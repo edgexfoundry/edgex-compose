@@ -15,7 +15,7 @@
 
 services:
   device-opc-ua:
-    image: ${DEVICE_SVC_REPOSITORY}/device-opc-ua${ARCH}:${DEVICE_OPCUA_VERSION}
+    image: ${DEVICE_SVC_REPOSITORY}/device-opc-ua:${DEVICE_OPCUA_VERSION}
     command: "${CP_FLAGS} --registry"
     ports:
       - '127.0.0.1:59997:59997'

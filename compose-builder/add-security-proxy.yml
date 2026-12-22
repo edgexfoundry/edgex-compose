@@ -54,7 +54,7 @@ services:
       - /var/run
 
   security-proxy-setup:
-    image: ${CORE_EDGEX_REPOSITORY}/security-proxy-setup${ARCH}:${CORE_EDGEX_VERSION}
+    image: ${CORE_EDGEX_REPOSITORY}/security-proxy-setup:${CORE_EDGEX_VERSION}
     user: "root:root"
     container_name: edgex-security-proxy-setup
     hostname: edgex-security-proxy-setup
@@ -81,7 +81,7 @@ services:
       - no-new-privileges:true
 
   security-proxy-auth:
-    image: ${CORE_EDGEX_REPOSITORY}/security-proxy-auth${ARCH}:${CORE_EDGEX_VERSION}
+    image: ${CORE_EDGEX_REPOSITORY}/security-proxy-auth:${CORE_EDGEX_VERSION}
     container_name: edgex-proxy-auth
     hostname: edgex-proxy-auth
     ports:

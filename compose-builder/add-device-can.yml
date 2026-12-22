@@ -15,7 +15,7 @@
 
 services:
   device-can:
-    image: ${DEVICE_SVC_REPOSITORY}/device-can${ARCH}:${DEVICE_CAN_VERSION}
+    image: ${DEVICE_C_SVC_REPOSITORY}/device-can${ARCH}:${DEVICE_CAN_VERSION}
     command: "${CP_FLAGS} --registry"
     ports:
     - "127.0.0.1:59999:59999"

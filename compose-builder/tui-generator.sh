@@ -140,15 +140,6 @@ function appServiceOption() {
 
 
 ####################################################################
-#    ARM64 Question Display Function                               #
-####################################################################
-function displayArm64() {
-    local message="Would you like to use ARM64 Images to generate the Compose file?"
-    $WHIPTAIL --title "Images Architecture" --yesno --defaultno "$message" $LINES $COLUMNS
-}
-
-
-####################################################################
 #    No-Security Question Display Function                         #
 ####################################################################
 function displayNoSecty() {
@@ -221,26 +212,20 @@ function finalStep() {
          --yesno "$message" $LINES $COLUMNS
 }
 
-## Step - 1: Start by Asking about whether Images should be pulled for ARM64?
-ARM64_OPT=""
-if displayArm64; then
-    ARM64_OPT="arm64"
-fi
-
-## Step - 2: Ask for Security Configuration is needed
+## Step - 1: Ask for Security Configuration is needed
 ## DEFAULT: always secure, only if user selects Non-Secure in TUI, should `no-secty` be set
 SECURITY_OPT=""
 if ! displayNoSecty; then
     SECURITY_OPT="no-secty"
 fi  
 
-## Step - 3: Add Device Services Option
+## Step - 2: Add Device Services Option
 devServiceOption
 
-## Step - 4: App Services Option
+## Step - 3: App Services Option
 appServiceOption
 
-## Step - 5: Configure Message Bus
+## Step - 4: Configure Message Bus
 msgBusOption
 
 ## Step -6: Ask for Additional Options
@@ -248,8 +233,8 @@ additionalServiceOption
 
 if finalStep; then
     echo "Generating Compose file..."
-    $MAKE gen ${ARM64_OPT} ${SECURITY_OPT} ${SELECTED_OTHERS[@]} ${SELECTED_DEVSERVICES[@]} ${SELECTED_APPSERVICES[@]} ${SELECTED_BUS[@]}
+    $MAKE gen ${SECURITY_OPT} ${SELECTED_OTHERS[@]} ${SELECTED_DEVSERVICES[@]} ${SELECTED_APPSERVICES[@]} ${SELECTED_BUS[@]}
 else
     echo "Generating Compose file and Running the Stack....\n"
-    $MAKE run  ${ARM64_OPT} ${SECURITY_OPT} ${SELECTED_OTHERS[@]} ${SELECTED_DEVSERVICES[@]} ${SELECTED_APPSERVICES[@]} ${SELECTED_BUS[@]}
+    $MAKE run  ${SECURITY_OPT} ${SELECTED_OTHERS[@]} ${SELECTED_DEVSERVICES[@]} ${SELECTED_APPSERVICES[@]} ${SELECTED_BUS[@]}
 fi
